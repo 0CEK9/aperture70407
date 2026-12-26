@@ -1,0 +1,22 @@
+{
+  "services": [
+    {
+      "binding": "SHOP",
+      "service": "grain73454"
+    }
+  ],
+  "name": "aperture70407",
+  "main": "worker.js",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": true,
+  "vars": {
+    "PARTNER": "https://grain73454.tuan-kurtulush1234.workers.dev"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aperture70407",
+      "database_id": "fc311ea6-109d-4107-bd9f-47482b3558be"
+    }
+  ]
+}

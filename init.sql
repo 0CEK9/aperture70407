@@ -1,0 +1,2 @@
+CREATE TABLE products(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT NOT NULL,price INTEGER NOT NULL);
+INSERT INTO products(name,price) VALUES ('Pentax K1000',790),('Nikkor 50mm f/1.8',420),('Canvas camera strap',85),('Mini tripod',129);

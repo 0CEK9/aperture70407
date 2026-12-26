@@ -1,0 +1,57 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Aperture / Catalogue</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:3vw;background:#f7f6f1;color:#20221f;font:16px Arial}header,section>div,nav,article{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:bold;font-size:23px}small,aside{font: bold 12px monospace;letter-spacing:1px}nav{background:#b6baff;margin:26px 0;padding:4%;border-radius:18px;overflow:hidden}h1{font-size:clamp(35px,6vw,82px);letter-spacing:-.07em;margin:12px 0;line-height:.96}svg{width:34%;max-height:200px;transform:rotate(-12deg)}main{display:grid;grid-template-columns:1fr 1fr;gap:4%}section{min-width:0}article{padding:18px 0;border-top:1px solid #bbb}b{flex:1;overflow-wrap:anywhere}button,input{font:inherit;padding:10px;border:1px solid #aaa;background:transparent;border-radius:8px}button{cursor:pointer;font-size:14px}button:hover,.dark{background:#20221f;color:white}dialog{border:none;border-radius:15px;width:min(92%,390px)}input{display:block;width:100%;margin:7px 0 18px}aside{color:#555;margin-bottom:18px}dialog::backdrop{background:#1118}h2{letter-spacing:-1px}p{line-height:1.5}@media(max-width:900px){main{display:block}section{margin-bottom:40px}header small{font-size:10px}article{font-size:14px;flex-wrap:wrap}b{min-width:100%;overflow-wrap:anywhere}nav div{min-width:0}svg{flex-shrink:0}header{flex-wrap:wrap}}
+</style>
+<header><span>✳ Aperture</span><small>WARSAW / PHOTO SUPPLY</small></header>
+<nav><div><small>COLLECTION / 01</small><h1>Camera gear</h1>Bodies, lenses and accessories.</div><svg viewBox="0 0 300 200" fill="#22231f"><rect x="22" y="44" width="256" height="144" rx="22"/><path d="M75 50L97 12H175L200 50Z"/><circle cx="143" cy="114" r="63" stroke="white" stroke-width="5"/><circle cx="143" cy="114" r="45" fill="#b6baff"/><circle cx="143" cy="114" r="33"/><circle cx="130" cy="100" r="9" fill="white"/><rect x="217" y="60" width="39" height="15" fill="white"/></svg></nav>
+<main><section><div><h2>Our products</h2><button class=dark id=add>+ Add product</button></div><aside>LOCAL / Aperture</aside><div id=own>Loading…</div></section>
+<section><div><h2>Partner products</h2><button id=refresh>↻ Refresh</button></div><aside>EXTERNAL / Grain</aside><div id=partner>Loading…</div></section></main>
+<dialog><form><h2></h2><fieldset style="border:none;padding:0"><label>Product name<input required maxlength=60></label><label>Price (PLN)<input type=number min=1 max=99999 required></label></fieldset><label>Admin key<input type=password required></label><p role=alert></p><button class=dark>Save</button> <button type=button>Cancel</button></form></dialog>
+<script>
+const modal=document.querySelector('dialog'),form=document.querySelector('form'),[title,cost,key]=form.querySelectorAll('input')
+const api='/api/products'
+function edit(item,remove=false){
+ form.reset()
+ form.querySelector('fieldset').disabled=remove
+ title.value=item?.name||''
+ cost.value=item?.price||''
+ form.querySelector('h2').textContent=remove?'Delete this product?':item?'Edit product':'Add product'
+ form.querySelector('button').textContent=remove?'Delete':'Save'
+ const alert=form.querySelector('p')
+ alert.textContent=''
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  try{
+   const res=await fetch(api+(item?'/'+item.id:''),{method:remove?'DELETE':item?'PUT':'POST',headers:{Authorization:'Bearer '+key.value,'Content-Type':'application/json'},body:JSON.stringify({name:title.value,price:+cost.value})})
+   if(!res.ok){alert.textContent=(await res.json()).error;return}
+   modal.close();load(false)
+  }catch{alert.textContent='Request failed. Please retry.'}
+ }
+ modal.showModal()
+}
+async function load(remote){
+ const box=document.getElementById(remote?'partner':'own')
+ box.textContent='Loading…'
+ try{
+  const res=await fetch(remote?'/api/partner':api)
+  if(!res.ok)throw Error()
+  const items=await res.json()
+  box.textContent=items.length?'':'No products yet.'
+  for(const item of items){
+   const row=document.createElement('article')
+   function append(tag,text,action){
+    const el=document.createElement(tag);el.textContent=text;el.onclick=action;row.append(el)
+   }
+   append('b',item.name);append('span',item.price+' zł')
+   if(!remote){append('button','Edit',()=>edit(item));append('button','Delete',()=>edit(item,true))}
+   box.append(row)
+  }
+ }catch{box.textContent=remote?'Partner unavailable. Our products are still available.':'Could not load products.'}
+}
+modal.onclose=()=>form.reset()
+form.querySelector('[type=button]').onclick=()=>modal.close()
+document.querySelector('#add').onclick=()=>edit()
+document.querySelector('#refresh').onclick=()=>load(true)
+load(false);load(true)
+</script></html>
+

@@ -1,0 +1,16 @@
+{
+  "name": "aperture70407",
+  "main": "worker.js",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": true,
+  "vars": {
+    "PARTNER": "http://localhost:8788"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aperture70407",
+      "database_id": "fc311ea6-109d-4107-bd9f-47482b3558be"
+    }
+  ]
+}
